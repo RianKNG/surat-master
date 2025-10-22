@@ -11,10 +11,22 @@ class Disposisi extends Model
     // protected $dateFormat='m-d-Y';
     public $incrementing = false;
     protected $guarded = [];
-    protected $table = 'disposisi_nota';
-    protected $tableKey = ['id'];
     public $timestamps = false;
-    protected $fillable = ['username','id','no_disposisi','id_nota_dinas','dari_user',
-                           'kepada_user','instruksi','catatan','batas_waktu','prioritas',
-                           'status','created_at','nomor_surat'];
+    protected $table = 'disposisi';
+    // Pastikan kolom yang dikirim dari form tercantum di sini
+    protected $fillable = [
+        'nomor_disposisi', // <<< TAMBAHKAN INI
+        'id_surat_masuk', 
+         'dari_user', 
+        'kepada_user', 
+        'instruksi', 
+        'catatan', 
+        'batas_waktu', 
+        'prioritas', 
+        'status',
+        // tambahkan semua kolom lain yang Anda insert
+    ];
+    
+    // ... properti lain
+  
 }

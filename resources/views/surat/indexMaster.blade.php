@@ -3,37 +3,54 @@
 @section('bawah','Kelola Disposisi Surat Masuk')
 @section('content')
 
+
+       <style>
+        .container { display: flex; gap: 20px; }
+        .form-area, .preview-area { flex: 1; }
+        .preview-box { border: 1px solid #ccc; padding: 20px; min-height: 200px; }
+    </style>
 <div class="form-container fade-in">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h5 class="mb-0">Buat Surat Baru</h5>
-        <div>
+        <!-- <div>
             <button class="btn btn-outline-secondary btn-sm" onclick="window.print()">
                 <i class="bi bi-printer"></i> Cetak
             </button>
             <button class="btn btn-outline-primary btn-sm" onclick="saveAsDraft()">
                 <i class="bi bi-save"></i> Simpan Draft
             </button>
+        </div> -->
+         @if(session('success'))
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="successToast" class="toast align-items-center text-white bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body">
+                    {{ session('success') }}
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
         </div>
     </div>
+@endif
     
-        <form id="buatSuratForm" method="POST" enctype="multipart/form-data">
+    </div>
+    
+         <form action="/surat/store" method="POST" enctype="multipart/form-data" id="suratForm">
+            @csrf
         <div class="row">
-            <div class="col-md-6 mb-3">
+            <div class="col-md-6 mb-3" >
                 <label class="form-label">Jenis Surat <span class="text-danger">*</span></label>
-                <select class="form-select" id="jenisSurat" name="jenis_surat" required>
+                <select class="form-control" id="jenisSurat" name="jenis_surat" required>
                     <option value="">Pilih Jenis Surat</option>
-                    <option value="edaran">Surat Edaran</option>
-                    <option value="undangan">Surat Undangan</option>
-                    <option value="pengumuman">Surat Pengumuman</option>
-                    <option value="tugas">Surat Tugas</option>
-                    <option value="keputusan">Surat Keputusan</option>
-                    <option value="pemberitahuan">Surat Pemberitahuan</option>
-                    <option value="keterangan">Surat Keterangan</option>
+                    <option value="Surat Edaran">Surat Edaran</option>
+                    <option value="Surat Undangan">Surat Undangan</option>
+                    <option value="Surat Pengumuman">Surat Pengumuman</option>
+                   
                 </select>
             </div>
             <div class="col-md-6 mb-3">
                 <label class="form-label">Nomor Surat <span class="text-danger">*</span></label>
-                <input type="text" class="form-control" id="nomorSurat" name="nomor_surat" placeholder="Auto Generate" readonly required>
+                <input type="text" class="form-control" id="nomorSurat" name="nomor_surat" >
             </div>
         </div>
         
@@ -48,30 +65,43 @@
             </div>
         </div>
         
-        <div class="mb-3">
-            <label class="form-label">Tujuan <span class="text-danger">*</span></label>
-            <input type="text" class="form-control" id="tujuan" name="tujuan" placeholder="Masukkan tujuan surat" required>
-        </div>
+        <!-- <div class="mb-3">
+            <label class="form-label">tipe <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="letter_type" name="letter_type" placeholder="Masukkan tujuan surat" required>
+        </div> -->
+        
         
         <div class="mb-3">
-            <label class="form-label">Isi Surat <span class="text-danger">*</span></label>
-            <textarea class="form-control" id="isiSurat" name="isi_surat" rows="12" placeholder="Tulis isi surat di sini..." required></textarea>
+            <div class="form-group">
+                        <label for="isi_surat">Isi Surat:</label>
+                        <textarea class="form-control" id="isi_surat" name="isi_surat" rows="10" required></textarea>
+                    </div>
             <div class="form-text">
                 <small>Tip: Gunakan format surat yang baku dan jelas</small>
             </div>
         </div>
-        
+          <div class="form-group">
+                        <label for="letter_type_selector">Jenis Surat:</label>
+                        <select class="form-control" id="letter_type_selector" name="letter_type">
+                            <option value="">-- Pilih Jenis Surat --</option>
+                            <option value="undangan_rapat">Undangan Rapat</option>
+                            <option value="permohonan_izin">Permohonan Izin</option>
+                            <option value="pemberitahuan">Pemberitahuan</option>
+                            <option value="lain-lain">Lain-lain</option>
+                        </select>
+                    </div>
         <div class="row">
             <div class="col-md-6 mb-3">
                 <label class="form-label">Lampiran</label>
-                <input type="file" class="form-control" id="lampiran" name="lampiran" multiple accept=".pdf,.doc,.docx,.xls,.xlsx">
+                <!-- <input type="file" class="form-control" name="documen" placeholder="ds"> -->
+                <input type="file" class="form-control" name="berkas_surat[]" accept=".pdf,.doc,.docx,.xls,.jpeg,.xlsx" multiple>
                 <div class="form-text">
                     <small>Format yang didukung: PDF, DOC, DOCX, XLS, XLSX (max 5MB)</small>
                 </div>
             </div>
             <div class="col-md-6 mb-3">
                 <label class="form-label">Sifat Surat <span class="text-danger">*</span></label>
-                <select class="form-select" id="sifatSurat" name="sifat_surat" required>
+                <select class="form-control" id="sifatSurat" name="sifat_surat" required>
                     <option value="biasa">Biasa</option>
                     <option value="penting">Penting</option>
                     <option value="rahasia">Rahasia</option>
@@ -82,7 +112,7 @@
         <div class="row">
             <div class="col-md-6 mb-3">
                 <label class="form-label">Klasifikasi Surat</label>
-                <select class="form-select" name="klasifikasi">
+                <select class="form-control" name="klasifikasi_surat">
                     <option value="">Pilih Klasifikasi</option>
                     <option value="umum">Umum</option>
                     <option value="penting">Penting</option>
@@ -92,7 +122,7 @@
             </div>
             <div class="col-md-6 mb-3">
                 <label class="form-label">Derajat Keamanan</label>
-                <select class="form-select" name="derajat">
+                <select class="form-control" name="derajat_keamanan">
                     <option value="">Pilih Derajat</option>
                     <option value="terbuka">Terbuka</option>
                     <option value="terbatas">Terbatas</option>
@@ -106,19 +136,60 @@
         <div class="row">
             <div class="col-md-6 mb-3">
                 <label class="form-label">Tempat Pembuatan</label>
-                <input type="text" class="form-control" name="tempat" placeholder="Contoh: Yogyakarta">
+                <input type="text" class="form-control" name="tempat_pembuatan" placeholder="Contoh: Yogyakarta">
             </div>
             <div class="col-md-6 mb-3">
                 <label class="form-label">Jabatan Pembuat</label>
-                <input type="text" class="form-control" name="jabatan" placeholder="Contoh: Kepala Bagian" value="<?php echo isset($_SESSION['jabatan']) ? $_SESSION['jabatan'] : ''; ?>">
+                <input type="text" class="form-control" name="jabatan_pembuat" placeholder="Contoh: Kepala Bagian" value="<?php echo isset($_SESSION['jabatan']) ? $_SESSION['jabatan'] : ''; ?>">
             </div>
         </div>
         
         <div class="mb-4">
             <label class="form-label">Catatan Tambahan</label>
-            <textarea class="form-control" name="catatan" rows="3" placeholder="Catatan tambahan (opsional)"></textarea>
+            <textarea class="form-control" name="catatan_tambahan" rows="3" placeholder="Catatan tambahan (opsional)"></textarea>
         </div>
+        <div class="form-group">
+                <label for="diterima_oleh">Klasifikasi Surat</label>
+                <select name="user_id" id="user_id" class="form-control">
+                    <option value="">-- Pilih Penerima --</option>
+                    @foreach ($coba as $item)
+                        <option value="{{ $item->id }}">
+                            {{ $item->jabatan }} ({{ $item->nama_lengkap }})
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+         <!-- <div class="col-md-12 mb-3">
+                  <label class="form-label">Klasifikasi Surat</label>
+                 <select id="user_id" name="user_id" class="form-control">
+              <option value="">--- User ---</option>
+              @foreach($coba as $item)
+              
+        <option value=2 @if (old('user_id') == "2") {{ 'selected' }} @endif>Male</option>
+        <option value=2 @if (old('user_id') == "3") {{ 'selected' }} @endif>Female</option>
+                  @endforeach  
+               
+            </select>
+
+
+
+            </div> -->
         
+       <!-- <div class="col-md-6 mb-3">
+                <label class="form-label">file</label>
+                <input type="file" class="form-control" name="documen" placeholder="ds">
+            </div> -->
+        <!-- <form id="suratForm">
+    <input type="text" name="nama" placeholder="Nama">
+    <textarea name="alamat" placeholder="Alamat"></textarea> -->
+
+    <button type="button" id="tombol_preview" class="btn btn-primary">
+        Lihat Pratinjau Surat
+    </button>
+<!-- </form> -->
+
+<div id="previewBox">
+    </div>
         <div class="d-flex gap-2 flex-wrap">
             <button type="submit" class="btn btn-primary">
                 <i class="bi bi-save"></i> Simpan Surat
@@ -134,7 +205,14 @@
             </button>
         </div>
     </form>
-</div>
+     <!-- <div class="preview-area">
+            <h1>Pratinjau Surat</h1>
+            <div id="previewBox" class="preview-box">
+                
+                <p>Silakan isi formulir untuk melihat pratinjau.</p>
+            </div>
+        </div>
+</div> -->
 
 <!-- Template Modal -->
 <div class="modal fade" id="templateModal" tabindex="-1">
@@ -211,221 +289,240 @@
     </div>
 </div>
 
-<style>
-.template-card {
-    cursor: pointer;
-    transition: all 0.3s ease;
-    border: 2px solid transparent;
-}
-
-.template-card:hover {
-    border-color: var(--primary-color);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-}
-
-.template-card.selected {
-    border-color: var(--primary-color);
-    background: rgba(0, 102, 204, 0.05);
-}
-
-#previewContent {
-    font-family: 'Times New Roman', serif;
-    line-height: 1.6;
-}
-
-#previewContent h1, #previewContent h2, #previewContent h3, #previewContent h4, #previewContent h5, #previewContent h6 {
-    font-family: 'Times New Roman', serif;
-    font-weight: bold;
-}
-
-#previewContent .letter-header {
-    text-align: right;
-    margin-bottom: 20px;
-}
-
-#previewContent .letter-content {
-    text-align: justify;
-}
-
-#previewContent .letter-footer {
-    margin-top: 50px;
-}
-</style>
 
 
 @endsection
-<script>
-// Template data
-const templates = {
-    undangan: {
-        jenis: 'undangan',
-        perihal: 'Undangan Rapat',
-        isi: `Assalamu'alaikum wr. wb.
-
-Dengan hormat,
-
-Bersama ini kami mengundang Bapak/Ibu untuk menghadiri rapat yang akan diselenggarakan pada:
-
-Hari/Tanggal : [isi hari dan tanggal]
-Waktu       : [isi waktu]
-Tempat      : [isi tempat]
-Acara       : [isi acara]
-
-Demikian undangan ini kami sampaikan, atas perhatian dan kehadirannya kami ucapkan terima kasih.
-
-Wassalamu'alaikum wr. wb.`
-    },
-    edaran: {
-        jenis: 'edaran',
-        perihal: 'Edaran Internal',
-        isi: `Sehubungan dengan [isi keperluan], dengan ini kami edarkan kepada seluruh pegawai untuk:
-
-1. [point 1]
-2. [point 2]
-3. [point 3]
-
-Demikian edaran ini dibuat untuk dilaksanakan dengan penuh tanggung jawab.`
-    },
-    pengumuman: {
-        jenis: 'pengumuman',
-        perihal: 'Pengumuman',
-        isi: `Diberitahukan kepada seluruh pegawai bahwa [isi pengumuman].
-
-Hal ini berlaku mulai tanggal [isi tanggal] sampai dengan [isi tanggal akhir].
-
-Atas perhatiannya diucapkan terima kasih.`
-    },
-    tugas: {
-        jenis: 'tugas',
-        perihal: 'Surat Tugas',
-        isi: `Berdasarkan [dasar pemberian tugas], dengan ini menugaskan:
-
-Nama    : [isi nama]
-NIP     : [isi NIP]
-Jabatan : [isi jabatan]
-
-Untuk melaksanakan tugas:
-- [isi tugas 1]
-- [isi tugas 2]
-- [isi tugas 3]
-
-Pelaksanaan tugas dilaksanakan mulai tanggal [isi tanggal] sampai dengan [isi tanggal selesai].
-
-Demikian surat tugas ini dibuat untuk dilaksanakan dengan penuh tanggung jawab.`
-    }
-};
-
-// Load template function
-function loadTemplate() {
-    const modal = new bootstrap.Modal(document.getElementById('templateModal'));
-    modal.show();
-}
-
-// Select template
-document.addEventListener('DOMContentLoaded', function() {
-    const templateCards = document.querySelectorAll('.template-card');
-    
-    templateCards.forEach(card => {
-        card.addEventListener('click', function() {
-            // Remove selected class from all cards
-            templateCards.forEach(c => c.classList.remove('selected'));
-            
-            // Add selected class to clicked card
-            this.classList.add('selected');
-            
-            // Get template data
-            const templateType = this.dataset.template;
-            const template = templates[templateType];
-            
-            if (template) {
-                // Fill form with template data
-                document.getElementById('jenisSurat').value = template.jenis;
-                document.getElementById('perihal').value = template.perihal;
-                document.getElementById('isiSurat').value = template.isi;
-                
-                // Generate nomor surat
-                // generateNomorSurat();
-                
-                // // Close modal
-                // bootstrap.Modal.getInstance(document.getElementById('templateModal')).hide();
-                
-                // showNotification('Template berhasil dimuat!', 'success');
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <script>
+         $(document).ready(function() {
+        // Kode jQuery Anda akan berada di sini
+          // Set up CSRF token for all AJAX requests
+            $.ajaxSetup({
+                headers: {
+                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                }
+            });
+                 // Fungsi untuk mereset form
+            function resetForm() {
+                $('#letterForm')[0].reset();
+                $('#letter_id').val('');
+                $('#form-mode').text('Tambah');
+                $('#saveLetterBtn').text('Simpan Surat');
+                $('#cancelEditBtn').hide();
+                $('#letter_type_selector').val(''); // Reset pilihan template
             }
+
+              // --- Template Loading via AJAX ---
+            $('#letter_type_selector').on('change', function() {
+                var selectedJenisSurat = $(this).val();
+
+                 if (selectedJenisSurat && selectedJenisSurat !== 'lain-lain') {
+                    $.ajax({
+                        url: "{{ route('get.surat.template') }}",
+                        type: 'get',
+                        dataType: 'json',
+                        data: {
+                            jenis: selectedJenisSurat
+                        },
+                        success: function(response) {
+                            $('#isi_surat').val(response.isi_surat);
+                        },
+                        error: function(xhr, status, error) {
+                            console.error("Gagal memuat template:", error);
+                            showNotification("Gagal memuat template surat.", "danger");
+                        }
+                    });
+                } else if (selectedJenisSurat === 'lain-lain') {
+                    $('#isi_surat').val(""); // Kosongkan jika memilih 'Lain-lain' atau tidak ada template
+                } else {
+                     $('#isi_surat').val(""); // Kosongkan jika tidak ada template dipilih
+                }
+            });
+
+    });
+            </script>
+             <!-- <script>
+        $(document).ready(function() {
+            // Event listener untuk setiap perubahan pada form
+            $('#suratForm input, #suratForm textarea').on('keyup', function() {
+                // Ambil data dari form
+                let formData = $('#suratForm').serialize();
+
+                $.ajax({
+                    type: 'POST',
+                    url: "{{ route('surat.preview.ajax') }}",
+                    data: formData,
+                    success: function(response) {
+                        // Perbarui konten previewBox dengan respons HTML
+                        $('#previewBox').html(response);
+                    },
+                    error: function(xhr) {
+                        console.error('Terjadi kesalahan saat memuat pratinjau:', xhr);
+                    }
+                });
+            });
         });
-    });
-});
-
-// Preview function
-function previewSurat() {
-    const modal = new bootstrap.Modal(document.getElementById('previewModal'));
-    const previewContent = document.getElementById('previewContent');
-    
-    // Get form data
-    const jenisSurat = document.getElementById('jenisSurat').value;
-    const nomorSurat = document.getElementById('nomorSurat').value;
-    const tanggalSurat = document.getElementById('tanggalSurat').value;
-    const perihal = document.getElementById('perihal').value;
-    const tujuan = document.getElementById('tujuan').value;
-    const isiSurat = document.getElementById('isiSurat').value;
-    const tempat = document.querySelector('[name="tempat"]').value || 'Yogyakarta';
-    
-    // Format tanggal
-    const date = new Date(tanggalSurat);
-    const formattedDate = date.toLocaleDateString('id-ID', { 
-        day: 'numeric', 
-        month: 'long', 
-        year: 'numeric' 
-    });
-    
-    // Generate preview HTML
-    let previewHTML = `
-        <div class="letter-header">
-            <p><strong>PDAM TIRTA ASASTA</strong></p>
-            <p>${tempat}, ${formattedDate}</p>
-            <p>Nomor: ${nomorSurat}</p>
-            <p>Lamp: -</p>
-            <p>Perihal: ${perihal}</p>
-        </div>
+    </script> -->
+    <!-- <script>
+    $(document).ready(function() {
+        // Variabel untuk menampung data formulir yang siap dikirim
+        let latestFormData = $('#suratForm').serialize();
+        let debounceTimer;
         
-        <div class="letter-content">
-            <p>Yth. ${tujuan}</p>
-            <p>Di tempat</p>
-            <br>
-            <div style="white-space: pre-line;">${isiSurat}</div>
-        </div>
+        // 1. FUNGSI UTAMA AJAX UNTUK MEMUAT PRATINJAU
+        function loadPreview() {
+            // Gunakan data terakhir yang sudah di-serialize
+            const formData = latestFormData; 
+
+            $.ajax({
+                type: 'POST',
+                url: "{{ route('surat.preview.ajax') }}",
+                data: formData,
+                // Pastikan Anda menyertakan CSRF Token untuk request POST di Laravel
+                headers: {
+                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') 
+                },
+                success: function(response) {
+                    // Perbarui konten previewBox dengan respons HTML
+                    $('#previewBox').html(response);
+                },
+                error: function(xhr) {
+                    console.error('Terjadi kesalahan saat memuat pratinjau:', xhr);
+                }
+            });
+        }
+
+        // 2. EVENT LISTENER UNTUK INPUT (Hanya untuk mengumpulkan data, TIDAK MENGIRIM AJAX)
+        $('#suratForm input, #suratForm textarea, #suratForm select').on('input change', function() {
+            // Terapkan Debounce untuk menghindari terlalu sering serialize data
+            clearTimeout(debounceTimer);
+
+            debounceTimer = setTimeout(function() {
+                // HANYA UPDATE data yang akan dikirim, TIDAK MENGIRIM AJAX
+                latestFormData = $('#suratForm').serialize();
+                console.log("Data formulir diperbarui, siap untuk pratinjau.");
+                
+                // Opsional: Beri umpan balik visual (misalnya, ubah warna tombol) bahwa ada pratinjau baru yang tersedia
+                $('#tombol_preview').addClass('btn-warning').removeClass('btn-primary'); 
+            }, 300); 
+        });
+
+        // 3. EVENT LISTENER UNTUK TOMBOL KLIK (Ini adalah pemicu AJAX sebenarnya)
+        // Pastikan Anda memiliki tombol dengan ID='tombol_preview' di HTML Anda
+        $('#tombol_preview').on('click', function(e) {
+            e.preventDefault(); // Mencegah form submit jika tombol ada di dalam <form>
+            
+            // Panggil fungsi AJAX untuk memuat pratinjau
+            loadPreview();
+            
+            // Kembalikan tombol ke status normal setelah diklik
+            $(this).removeClass('btn-warning').addClass('btn-primary');
+        });
         
-        <div class="letter-footer">
-            <p style="text-align: right;">
-                Hormat kami,<br><br>
-                <strong>PDAM TIRTA ASASTA</strong><br>
-                <u>${document.querySelector('[name="jabatan"]').value || 'Kepala Bagian'}</u><br>
-                NIP. [isi NIP]
-            </p>
-        </div>
-    `;
-    
-    previewContent.innerHTML = previewHTML;
-    modal.show();
-}
+        // 4. Inisialisasi: Muat data formulir awal saat halaman dimuat
+        latestFormData = $('#suratForm').serialize();
+    });
+</script> -->
+<script>
+    $(document).ready(function() {
+        // Sembunyikan kotak pratinjau di awal
+        $('#previewBox').hide();
 
-// Save as draft function
-function saveAsDraft() {
-    const form = document.getElementById('buatSuratForm');
-    const formData = new FormData(form);
-    
-    // Add draft status
-    formData.append('status', 'draft');
-    
-    // Send to server (simulated)
-    showLoading();
-    
-    setTimeout(() => {
-        hideLoading();
-        showNotification('Draft berhasil disimpan!', 'success');
-    }, 1000);
-}
+        let latestFormData = $('#suratForm').serialize();
+        let debounceTimer;
 
-// Auto-generate nomor surat when jenis changes
-document.getElementById('jenisSurat')?.addEventListener('change', generateNomorSurat);
+        // 1. FUNGSI UTAMA UNTUK MENGELOLA TAMPILAN/TUTUP PRATINJAU
+        function togglePreview() {
+            const $previewBox = $('#previewBox');
+            const $previewButton = $('#tombol_preview');
+
+            // Cek apakah pratinjau sedang tersembunyi
+            if ($previewBox.is(':hidden')) {
+                // STATUS: TERSEMBUNYI -> TAMPILKAN
+
+                // Ambil data terbaru dari formulir (pastikan data sudah diperbarui oleh event input)
+                const formData = latestFormData; 
+
+                // Lakukan Panggilan AJAX untuk memuat konten
+                $.ajax({
+                    type: 'POST',
+                    url: "{{ route('surat.preview.ajax') }}",
+                    data: formData,
+                    headers: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') 
+                    },
+                    beforeSend: function() {
+                        // Tampilkan loading spinner saat memuat
+                        $previewBox.html('<p class="text-center">Memuat Pratinjau...</p>').slideDown(200);
+                    },
+                    success: function(response) {
+                        // Perbarui konten dan pastikan kotak tampil
+                        $previewBox.html(response).slideDown(200);
+                        
+                        // Ubah status tombol menjadi 'TUTUP'
+                        $previewButton.text('Tutup Pratinjau').removeClass('btn-primary').addClass('btn-danger');
+                    },
+                    error: function(xhr) {
+                        console.error('Terjadi kesalahan saat memuat pratinjau:', xhr);
+                        $previewBox.html('<p class="text-danger">Gagal memuat pratinjau.</p>');
+                        // Jika gagal, biarkan tombol tetap 'Lihat Pratinjau' (atau ubah kembali jika perlu)
+                    }
+                });
+
+            } else {
+                // STATUS: TAMPIL -> SEMBUNYIKAN/TUTUP
+
+                // Sembunyikan kotak pratinjau
+                $previewBox.slideUp(200, function() {
+                     // Kosongkan konten setelah disembunyikan (opsional)
+                     $previewBox.empty(); 
+                });
+                
+                // Ubah status tombol kembali menjadi 'LIHAT'
+                $previewButton.text('Lihat Pratinjau Surat').removeClass('btn-danger').addClass('btn-primary');
+            }
+        }
+
+        // 2. EVENT LISTENER UNTUK INPUT (Hanya untuk mengumpulkan data)
+        $('#suratForm input, #suratForm textarea, #suratForm select').on('input change', function() {
+            clearTimeout(debounceTimer);
+
+            debounceTimer = setTimeout(function() {
+                // Update data terbaru
+                latestFormData = $('#suratForm').serialize();
+                console.log("Data formulir diperbarui, siap untuk pratinjau.");
+                
+                // Opsional: Jika pratinjau sedang terbuka, tutup dan beri indikasi bahwa harus dimuat ulang
+                if ($('#previewBox').is(':visible')) {
+                    $('#previewBox').slideUp(200).empty();
+                    $('#tombol_preview').text('Lihat Pratinjau Baru').removeClass('btn-primary btn-danger').addClass('btn-warning');
+                }
+            }, 300); 
+        });
+
+        // 3. EVENT LISTENER UNTUK TOMBOL KLIK (Ini adalah pemicu toggle)
+        $('#tombol_preview').on('click', function(e) {
+            e.preventDefault(); 
+            // Panggil fungsi toggle
+            togglePreview();
+        });
+        
+        // 4. Inisialisasi
+        latestFormData = $('#suratForm').serialize();
+    });
+    //=========================================kodesimpedlnya
+    
+    
 </script>
+<script>
+    // Tampilkan toast secara otomatis jika ada
+    document.addEventListener('DOMContentLoaded', function() {
+        var toastEl = document.getElementById('successToast');
+        if (toastEl) {
+            var toast = new bootstrap.Toast(toastEl);
+            toast.show();
+        }
+    });
+</script>
+

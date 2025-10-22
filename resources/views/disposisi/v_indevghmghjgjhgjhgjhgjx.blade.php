@@ -133,9 +133,9 @@
                                          @foreach ($data as $index => $dn)
                                         <tr>
                                             <td>{{ $loop->iteration }}</td> 
-                                             <td>{{ $dn->nomor_disposisi }}</td> 
-                                              <td>{{ $dn->username }}</td>
-                                              <td>{{ $dn->username }}</td>
+                                            <td>{{ $dn->nomor_disposisi }}</td> 
+                                            <td>{{ $dn->username }}</td>
+                                            <td>{{ $dn->username }}</td>
                                                <td>{{ $dn->instruksi }}</td>
                                                   <td>{{ $dn->nomor_surat }}</td>
                                                    <td>{{ $dn->created_at }}</td>
@@ -180,7 +180,7 @@ $(document).ready(function () {
    $('.tbl_list').DataTable({
         processing: true,
         serverSide: true,
-        ajax: '{{ url('notadinas') }}',
+        ajax: "{{ url('notadinas') }}",
         columns: [
             { data: 'id', name: 'id' },
                { data: 'status', name: 'status' },

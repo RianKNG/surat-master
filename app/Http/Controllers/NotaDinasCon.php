@@ -30,6 +30,31 @@ class NotaDinasCon extends Controller
         // $notadinas=NotaDinas::all();
         return response()->json(['data'=>$notadinas]);
     }
+    public function addData(Request $request)
+    {
+
+         $request->validate([
+                    'nomor_nota' => $request->nomor_nota, 
+                    'tanggal_nota' => $request->tanggal_nota, 
+                    'perihal' => $request->perihal, 
+                    'isi_nota' => $request->isi_nota, 
+                    'lampiran' => $request->lampiran,
+                    // 'berkas_surat' => 'required|mimes:jpeg,png,jpg,gif|max:2048', // Membatasi ke tipe gambar tertentu dan ukuran maks 2MB
+                    'status' => $request->status, 
+                    'created_by' => $request->created_by, 
+                    'approved_by' => $request->approved_by, 
+                    'approved_at' => $request->approved_at, 
+                    'post' => $request->isi_nota, 
+                    'created_at' => $request->created_at
+         ]);
+            $data = NotaDinas::create($request->all());
+        //          if($request->file('berkas_surat')){
+        //             $request->file('berkas_surat')->move('lemari/', $request->file('berkas_surat')->getClientOriginalName());
+        //             $data->berkas_surat=$request->file('berkas_surat')->getClientOriginalName();
+        //             $data->save();
+        // }
+         return response()->json($data);
+    }
      public function updateStatus(Request $request)
         {
 //   $request->validate([

@@ -183,9 +183,7 @@
     <input type="text" name="nama" placeholder="Nama">
     <textarea name="alamat" placeholder="Alamat"></textarea> -->
 
-    <button type="button" id="tombol_preview" class="btn btn-primary">
-        Lihat Pratinjau Surat
-    </button>
+    
 <!-- </form> -->
 
 <div id="previewBox">
@@ -194,12 +192,12 @@
             <button type="submit" class="btn btn-primary">
                 <i class="bi bi-save"></i> Simpan Surat
             </button>
-            <button type="button" class="btn btn-outline-primary" onclick="previewSurat()">
-                <i class="bi bi-eye"></i> Preview
+            <button type="button" id="tombol_preview" class="btn btn-warning d-flex gap-2 flex-wrap">
+                Lihat Pratinjau Surat
             </button>
-            <button type="button" class="btn btn-outline-secondary" onclick="loadTemplate()">
+            <!-- <button type="button" class="btn btn-outline-secondary" onclick="loadTemplate()">
                 <i class="bi bi-file-earmark-text"></i> Load Template
-            </button>
+            </button> -->
             <button type="reset" class="btn btn-outline-danger">
                 <i class="bi bi-arrow-clockwise"></i> Reset
             </button>
@@ -526,62 +524,3 @@
     });
 </script>
 
-<!-- <script>
-    ============================================================persi standar=========================
-    $(document).ready(function() {
-        // 1. Sembunyikan Kotak Pratinjau di Awal
-        $('#previewBox').hide();
-
-        // 2. Event Listener untuk Tombol Pratinjau
-        // Pastikan di HTML Anda ada tombol dengan ID="tombol_preview"
-        $('#tombol_preview').on('click', function(e) {
-            e.preventDefault(); 
-            
-            const $previewBox = $('#previewBox');
-            const $button = $(this); // Merujuk pada tombol yang diklik
-
-            // Cek apakah Pratinjau sedang TERSEMBUNYI
-            if ($previewBox.is(':hidden')) {
-                // --- STATUS: TERSEMBUNYI -> TAMPILKAN ---
-
-                // Ambil data dari form
-                let formData = $('#suratForm').serialize();
-
-                // Lakukan Panggilan AJAX
-                $.ajax({
-                    type: 'POST',
-                    url: "{{ route('surat.preview.ajax') }}",
-                    data: formData,
-                    // PENTING: Untuk Laravel, selalu sertakan CSRF Token di sini
-                    headers: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') 
-                    },
-                    success: function(response) {
-                        // Tampilkan konten dan kotak
-                        $previewBox.html(response).show();
-                        
-                        // Ubah tombol menjadi 'TUTUP'
-                        $button.text('Tutup Pratinjau');
-                    },
-                    error: function(xhr) {
-                        console.error('Terjadi kesalahan:', xhr);
-                        $previewBox.html('Gagal memuat pratinjau.');
-                        $previewBox.show();
-                    }
-                });
-
-            } else {
-                // --- STATUS: TAMPIL -> SEMBUNYIKAN/TUTUP ---
-
-                // Sembunyikan kotak pratinjau
-                $previewBox.hide();
-                
-                // Ubah tombol kembali menjadi 'LIHAT'
-                $button.text('Lihat Pratinjau Surat');
-            }
-        });
-
-        // Catatan: Jika Anda ingin pratinjau diperbarui otomatis setelah diklik, 
-        // Anda perlu memanggil 'loadPreview()' di sini, tapi untuk saat ini kita biarkan kosong.
-    });
-</script> -->

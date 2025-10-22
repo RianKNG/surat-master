@@ -157,7 +157,7 @@ body {
     </main>
 </body>
 <!-- </html> -->
- <script>
+ <!-- <script>
     $(document).ready(function() {
         // 1. Sembunyikan Kotak Pratinjau di Awal
         $('#previewBox').hide();
@@ -193,7 +193,6 @@ body {
                         // Ubah tombol menjadi 'TUTUP'
                         $button.text('Tutup Pratinjau');
                     },
-                    
                     error: function(xhr) {
                         console.error('Terjadi kesalahan:', xhr);
                         $previewBox.html('Gagal memuat pratinjau.');
@@ -216,4 +215,4 @@ body {
         // Anda perlu memanggil 'loadPreview()' di sini, tapi untuk saat ini kita biarkan kosong.
     });
 </script>
-++
+++ -->

@@ -30,6 +30,7 @@ Route::get('/', [DashboardController::class, 'index']);
 
 
 Route::get('/allData', [NotaDinasCon::class, 'semua']);
+Route::post('/notadinas/addData', [NotaDinasCon::class,'addData']);
 Route::post('/notdin/update/status', [NotaDinasCon::class, 'updateStatus']);
 Route::get('notadinas',[NotaDinasCon::class,'index'])->name('notadinas');
 Route::get('/fetchall', [NotaDinasCon::class, 'fetchAll'])->name('fetchAll');
@@ -44,6 +45,10 @@ Route::get('/notadinas/disposisi/{id}', [NotaDinasCon::class, 'getDisposisi']);
 
 //Disposisi
 Route::get('disposisi',[DisposisiCon::class,'index'])->name('disposisi');
+Route::get('/disposisi/all',[DisposisiCon::class,'allData']);
+Route::post('/disposisi/add', [DisposisiCon::class, 'addData']);
+
+
 
 //Surat
 Route::get('/surat',[SuratCon::class,'index'])->name('surat');
